@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Refreshed the bundled models.dev snapshot (330 providers, 10628
+  models) so model defaults — context and output limits, costs,
+  capabilities, and reasoning effort options — stay current.
+
 ### Fixed
 
 - Fixed chat completion requests failing with a 400 error from strict
