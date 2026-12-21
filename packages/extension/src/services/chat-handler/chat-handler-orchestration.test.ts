@@ -85,6 +85,29 @@ describe('ChatHandler — orchestration', () => {
 
       const [, options] = fetchMock.mock.calls[0];
       expect(options.headers['X-Session-Id']).toBe('test-session-id');
+      expect(options.headers['X-Conversation-Id']).toBeUndefined();
+    });
+
+    it('sends X-Conversation-Id header when conversationId is set', async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        statusText: 'OK',
+        json: async () => ({
+          choices: [{ message: { content: 'Response' } }],
+        }),
+      });
+
+      const ctx = baseChatContext({ conversationId: 'conversation-123' });
+      const messages = [mockMessage(1, [{ value: 'Hello' }])];
+      const { progress } = mockProgress();
+      const token = mockToken();
+
+      const handler = new ChatHandler(ctx, noopReasoningCacheService());
+      await handler.handle(messages, progress, token);
+
+      const [, options] = fetchMock.mock.calls[0];
+      expect(options.headers['X-Conversation-Id']).toBe('conversation-123');
     });
 
     it('binds the session fingerprint after a successful response', async () => {

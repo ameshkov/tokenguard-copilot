@@ -7,7 +7,8 @@ import type {
 import { randomUUID } from 'node:crypto';
 import type { ReasoningCacheService } from '../reasoning-cache/index.js';
 import { CacheControlService } from '../cache-control/index.js';
-import { buildUserAgent, unpairedSurrogateReplacer } from '../../utils/index.js';
+import { unpairedSurrogateReplacer } from '../../utils/index.js';
+import { buildRequestHeaders } from './request-headers.js';
 import { translateMessages } from './translate-messages.js';
 import { buildRequestBody } from './build-request-body.js';
 import { handleNonStreaming } from './handle-non-streaming.js';
@@ -95,13 +96,7 @@ export class ChatHandler {
         url,
         init: {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${this.ctx.apiKey}`,
-            'User-Agent': buildUserAgent(this.ctx.version),
-            'X-TokenGuard-Request-Id': requestId,
-            'X-Session-Id': sessionId,
-          },
+          headers: buildRequestHeaders(this.ctx, requestId, sessionId),
           // Replaces unpaired UTF-16 surrogates (e.g. from tool results
           // truncated mid-astral-character by VS Code) with U+FFFD, so
           // strict JSON parsers on the backend cannot reject the body.

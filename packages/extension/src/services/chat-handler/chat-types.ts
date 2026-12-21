@@ -179,6 +179,14 @@ export interface ChatContext {
   sessionTracker?: SessionTracker;
 
   /**
+   * Copilot conversation ID from the private
+   * `options.modelOptions._conversationId` field. When
+   * provided, it is sent as the `X-Conversation-Id`
+   * header with the request.
+   */
+  conversationId?: string;
+
+  /**
    * Workspace folder URI string for computing the
    * workspace ID in debug logs. Required when
    * `chatDebugLogger` is provided.

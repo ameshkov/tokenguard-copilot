@@ -133,6 +133,13 @@ suite('Chat Completion E2E', () => {
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
       'X-Session-Id should be a valid UUID',
     );
+
+    // Verify X-Conversation-Id header is absent when no model option is sent
+    assert.strictEqual(
+      server.lastRequestHeaders['x-conversation-id'],
+      undefined,
+      'X-Conversation-Id should be absent without modelOptions._conversationId',
+    );
   });
 
   test('streaming chat completion works', async function () {
@@ -283,6 +290,43 @@ suite('Chat Completion E2E', () => {
       turn1Value,
       turn2Value,
       'X-Session-Id should be identical across turns of one conversation',
+    );
+  });
+
+  test('sends x-conversation-id from modelOptions._conversationId', async function () {
+    this.timeout(30000);
+    assert.ok(providerId, 'Provider should exist from previous test');
+
+    const chatModel = await waitForCondition(async () => {
+      const models = await lm.selectChatModels({
+        vendor: 'tokenguard-copilot',
+      });
+
+      return models.find((m) => m.family === 'mock-model');
+    }, 15000);
+
+    assert.ok(chatModel, 'Mock model should be selectable');
+
+    const messages = [LanguageModelChatMessage.User(`Conversation header ${Date.now()}`)];
+    const response = await chatModel.sendRequest(messages, {
+      modelOptions: { _conversationId: 'e2e-conversation-123' },
+    });
+    for await (const part of response.stream) {
+      if (part instanceof LanguageModelTextPart) {
+        // Consume the stream
+        void part.value;
+      }
+    }
+
+    assert.ok(server.lastRequestHeaders, 'Server should have captured request headers');
+    const conversationIdHeader = server.lastRequestHeaders['x-conversation-id'];
+    const conversationIdValue = Array.isArray(conversationIdHeader)
+      ? conversationIdHeader[0]
+      : conversationIdHeader;
+    assert.strictEqual(
+      conversationIdValue,
+      'e2e-conversation-123',
+      'X-Conversation-Id should match modelOptions._conversationId',
     );
   });
 });

@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Added the `X-Conversation-Id` request header when Copilot supplies the
+  private `_conversationId` model option, so the backend can identify a
+  conversation across turns and subagents.
+
 ### Changed
 
 - Refreshed the bundled models.dev snapshot (330 providers, 10628

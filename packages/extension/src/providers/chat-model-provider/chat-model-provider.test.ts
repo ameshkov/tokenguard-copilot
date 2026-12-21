@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Model, Provider } from '../../db/index.js';
 import type { ChatDebugLogger } from '../../services/chat-debug-logger/index.js';
+import type { ChatContext } from '../../services/chat-handler/index.js';
 import type { SessionTracker } from '../../services/session-tracker/index.js';
 import type { TokenCounter } from '../../services/token-counter/index.js';
 import type { ReasoningCacheService } from '../../services/reasoning-cache/index.js';
@@ -29,6 +30,7 @@ const mockRegister = vi.hoisted(() =>
 );
 
 const mockHandle = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const mockCtx = vi.hoisted(() => ({ current: undefined as unknown }));
 
 vi.mock('vscode', () => ({
   EventEmitter: class {
@@ -57,6 +59,9 @@ vi.mock('vscode', () => ({
 vi.mock('../../services/chat-handler/index.js', () => {
   return {
     ChatHandler: class {
+      constructor(ctx: unknown) {
+        mockCtx.current = ctx;
+      }
       handle = mockHandle;
     },
   };
@@ -71,6 +76,7 @@ describe('ChatModelProvider', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    mockCtx.current = undefined;
     mockHandle.mockResolvedValue(undefined);
 
     model = {
@@ -233,6 +239,61 @@ describe('ChatModelProvider', () => {
     );
 
     expect(mockHandle).toHaveBeenCalledOnce();
+  });
+
+  it('passes modelOptions._conversationId into ChatContext', async () => {
+    ChatModelProvider.register(deps);
+
+    const registeredProvider = mockRegister.mock.calls[0]![1]!;
+    const modelInfo = {
+      id: 'tokenguard-copilot.TestProvider.gpt-4o',
+    } as LanguageModelChatInformation;
+    const options = {
+      tools: [],
+      toolMode: 1,
+      modelOptions: { _conversationId: 'conversation-123' },
+    } as unknown as ProvideLanguageModelChatResponseOptions;
+
+    await registeredProvider.provideLanguageModelChatResponse(
+      modelInfo,
+      [],
+      options,
+      { report: vi.fn() } as unknown as Progress<unknown>,
+      {
+        isCancellationRequested: false,
+        onCancellationRequested: vi.fn(),
+      } as unknown as CancellationToken,
+    );
+
+    expect((mockCtx.current as ChatContext).conversationId).toBe('conversation-123');
+  });
+
+  it('ignores empty or non-string modelOptions._conversationId', async () => {
+    ChatModelProvider.register(deps);
+
+    const registeredProvider = mockRegister.mock.calls[0]![1]!;
+    const modelInfo = {
+      id: 'tokenguard-copilot.TestProvider.gpt-4o',
+    } as LanguageModelChatInformation;
+
+    for (const value of ['', 42, null]) {
+      await registeredProvider.provideLanguageModelChatResponse(
+        modelInfo,
+        [],
+        {
+          tools: [],
+          toolMode: 1,
+          modelOptions: { _conversationId: value },
+        } as unknown as ProvideLanguageModelChatResponseOptions,
+        { report: vi.fn() } as unknown as Progress<unknown>,
+        {
+          isCancellationRequested: false,
+          onCancellationRequested: vi.fn(),
+        } as unknown as CancellationToken,
+      );
+
+      expect((mockCtx.current as ChatContext).conversationId).toBeUndefined();
+    }
   });
 
   it('provideLanguageModelChatResponse throws for unknown model', async () => {

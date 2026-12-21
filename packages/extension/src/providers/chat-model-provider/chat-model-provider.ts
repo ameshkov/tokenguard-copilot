@@ -199,6 +199,13 @@ export class ChatModelProvider {
         ? configuredEffort
         : (entry.model.defaultReasoningEffort ?? null);
 
+    const modelOptions = options.modelOptions as Record<string, unknown> | undefined;
+    const rawConversationId = modelOptions?._conversationId;
+    const conversationId =
+      typeof rawConversationId === 'string' && rawConversationId.length > 0
+        ? rawConversationId
+        : undefined;
+
     // Map VS Code toolMode to OpenAI tool_choice.
     const toolMode: 'auto' | 'required' =
       options.toolMode === LanguageModelChatToolMode.Required ? 'required' : 'auto';
@@ -233,6 +240,7 @@ export class ChatModelProvider {
       toolMode,
       chatDebugLogger: deps.chatDebugLogger,
       sessionTracker: deps.sessionTracker,
+      conversationId,
       workspaceFolderUri: workspace.workspaceFolders?.[0]?.uri.toString() ?? '',
       workspaceFolders: workspace.workspaceFolders?.map((f) => f.uri.fsPath) ?? [],
       cacheControl,

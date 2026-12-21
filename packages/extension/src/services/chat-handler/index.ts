@@ -6,6 +6,7 @@ export { ChatHandler } from './chat-handler.js';
 export { mapRole, translateMessages } from './translate-messages.js';
 export { buildRequestBody, parseCustomFields } from './build-request-body.js';
 export { extractUsageFromResponse } from './extract-usage.js';
+export { buildRequestHeaders } from './request-headers.js';
 export { handleNonStreaming } from './handle-non-streaming.js';
 export { handleStreaming } from './handle-streaming.js';
 export { processStreamingDataLine, flushToolCalls } from './process-streaming-chunk.js';
