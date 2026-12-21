@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [v1.8.0] - 2026-12-21
+
 ### Added
 
 - Added the `X-Conversation-Id` request header when Copilot supplies the
@@ -374,7 +376,8 @@ and this project adheres to
   Explorer sidebar.
 - SQLite persistence via `node:sqlite` and Drizzle ORM.
 
-[unreleased]: https://github.com/ameshkov/tokenguard-copilot/compare/v1.7.0...HEAD
+[unreleased]: https://github.com/ameshkov/tokenguard-copilot/compare/v1.8.0...HEAD
+[v1.8.0]: https://github.com/ameshkov/tokenguard-copilot/releases/tag/v1.8.0
 [v1.7.0]: https://github.com/ameshkov/tokenguard-copilot/releases/tag/v1.7.0
 [v1.6.2]: https://github.com/ameshkov/tokenguard-copilot/releases/tag/v1.6.2
 [v1.6.1]: https://github.com/ameshkov/tokenguard-copilot/releases/tag/v1.6.1
