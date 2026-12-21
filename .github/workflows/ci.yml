@@ -77,6 +77,9 @@ jobs:
     needs: [ci, e2e-tests]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v6
@@ -88,15 +91,16 @@ jobs:
         with:
           name: vsix
           path: dist/
-      - run: pnpm vsce publish --no-dependencies --allow-all-proposed-apis --packagePath dist/*.vsix
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      - run: pnpm vsce publish --oidc --no-dependencies --allow-all-proposed-apis --packagePath dist/*.vsix
 
   publish-openvsx:
     name: Publish to Open VSX
     needs: [ci, e2e-tests]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v6
@@ -108,4 +112,4 @@ jobs:
         with:
           name: vsix
           path: dist/
-      - run: pnpm ovsx publish dist/*.vsix -p ${{ secrets.OPEN_VSX_TOKEN }}
+      - run: pnpm ovsx publish --trusted-publishing dist/*.vsix

@@ -16,6 +16,9 @@ and this project adheres to
 
 ### Changed
 
+- Changed VS Code Marketplace and Open VSX publishing to use GitHub
+  Actions OIDC trusted publishing, upgraded `@vscode/vsce` to 4.1.1
+  and `ovsx` to 1.5.0.
 - Refreshed the bundled models.dev snapshot (330 providers, 10628
   models) so model defaults — context and output limits, costs,
   capabilities, and reasoning effort options — stay current.

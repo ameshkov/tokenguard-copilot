@@ -130,6 +130,56 @@ pnpm run package
 
 This produces a `.vsix` file in the `dist/` directory.
 
+## Releasing
+
+Releases run from tags that start with `v`. The `release` job in
+`.github/workflows/ci.yml` creates the GitHub Release. The
+`publish-marketplace` and `publish-openvsx` jobs publish the packaged
+`.vsix` artifact.
+
+### VS Code Marketplace trusted publishing
+
+The `publish-marketplace` job uses GitHub Actions OIDC trusted
+publishing. It does not use a `VSCE_PAT` secret.
+
+Before the first release, create a Trusted Publishing policy in the
+Visual Studio Marketplace publisher management page for the `adguard`
+publisher:
+
+- Policy name: `Release workflow` (or another descriptive name).
+- Repository owner: `ameshkov`.
+- Repository: `tokenguard-copilot`.
+- Workflow: `ci.yml`.
+- Environment: leave empty.
+
+The job needs `id-token: write` permission. It runs
+`vsce publish --oidc` with `@vscode/vsce` 4.1.1. The Marketplace
+credential expires after 15 minutes. Each GitHub OIDC token can be
+exchanged only once.
+
+For a private repository, run the workflow within 48 hours after you
+create the policy. The first successful token exchange activates the
+policy.
+
+### Open VSX trusted publishing
+
+The `publish-openvsx` job uses Open VSX trusted publishing. It does not
+use an `OPEN_VSX_TOKEN` secret.
+
+Before the first release, register a trusted publisher in Open VSX user
+settings (`https://open-vsx.org/user-settings/trusted-publishers`) for
+namespace `adguard` and extension `tokenguard-copilot`:
+
+- Publisher: `GitHub`.
+- Organization or User name: `ameshkov`.
+- Repository name: `tokenguard-copilot`.
+- Workflow filename: `ci.yml`.
+- Environment name: leave empty.
+
+The job needs `id-token: write` permission. It runs
+`ovsx publish --trusted-publishing`. The issued publishing token is
+short-lived and is not stored in the repository.
+
 ## Database
 
 The extension uses SQLite (via the built-in `node:sqlite`
